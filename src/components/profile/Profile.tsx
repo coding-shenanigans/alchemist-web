@@ -94,7 +94,9 @@ export default function Profile() {
       >
         <Avatar alt="user avatar" sx={{ width: 128, height: 128, mb: 1 }} />
         <Typography variant="h4">
-          {userProfileQuery.isLoading ? "" : userProfileQuery.data?.username}
+          {userProfileQuery.isLoading
+            ? ""
+            : userProfileQuery.data?.profile.username}
         </Typography>
       </Box>
 
