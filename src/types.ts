@@ -38,7 +38,7 @@ export interface RefreshResponse {
 }
 
 export interface GetUserProfileResponse {
-  username: string;
+  profile: Profile;
 }
 
 export interface WishList {
@@ -61,6 +61,15 @@ export interface Item {
   createdAt: string;
   updatedAt: string;
   reservedByUsername: string;
+}
+
+export interface Profile {
+  id: number;
+  userId: number;
+  avatar: string;
+  createdAt: string;
+  updatedAt: string;
+  username: string;
 }
 
 export interface CreateWishListRequest {
