@@ -92,7 +92,11 @@ export default function Profile() {
         // TODO: fetch color from constants
         sx={{ backgroundColor: "#f1f3f4" }}
       >
-        <Avatar alt="user avatar" sx={{ width: 128, height: 128, mb: 1 }} />
+        <Avatar
+          alt="user avatar"
+          src={userProfileQuery.data?.profile.avatar}
+          sx={{ width: 128, height: 128, mb: 1 }}
+        />
         <Typography variant="h4">
           {userProfileQuery.isLoading
             ? ""
