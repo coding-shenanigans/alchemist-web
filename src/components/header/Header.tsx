@@ -61,6 +61,7 @@ export default function Header() {
             <UserMenu
               email={userSession.email}
               username={userSession.username}
+              avatar={userSession.avatar}
             />
           ) : (
             <PublicMenu />
