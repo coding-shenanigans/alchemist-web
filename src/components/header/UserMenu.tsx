@@ -18,6 +18,7 @@ import { signOut } from "../../api/endpoints";
 interface UserMenuProps {
   email: string;
   username: string;
+  avatar?: string;
 }
 
 export default function UserMenu(props: UserMenuProps) {
@@ -42,14 +43,14 @@ export default function UserMenu(props: UserMenuProps) {
   return (
     <>
       <IconButton size="small" onClick={handleOpen}>
-        <Avatar alt="user avatar" />
+        <Avatar alt="user avatar" src={props.avatar} />
       </IconButton>
       <Menu anchorEl={anchorEl} open={open} onClose={handleClose}>
         <MenuItem
           disableRipple
           sx={{ cursor: "default", "&:hover": { backgroundColor: "inherit" } }}
         >
-          <Avatar alt="user avatar" sx={{ mr: 1 }} />
+          <Avatar alt="user avatar" src={props.avatar} sx={{ mr: 1 }} />
           <ListItemText primary={props.username} secondary={props.email} />
         </MenuItem>
         <Divider />

@@ -7,6 +7,7 @@ export interface ApiResponse<T> {
 export interface UserSession {
   email: string;
   username: string;
+  avatar?: string;
   accessToken: string;
 }
 
