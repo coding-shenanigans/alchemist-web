@@ -142,6 +142,10 @@ export interface ListUsersResponse {
   nextPageToken?: string;
 }
 
+export interface UploadAvatarResponse {
+  avatarUrl: string;
+}
+
 export interface ErrorInfo {
   code: number;
   message: string;
