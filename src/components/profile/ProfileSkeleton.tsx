@@ -13,7 +13,7 @@ export default function ProfileSkeleton() {
         // TODO: fetch color from constants
         sx={{ backgroundColor: "#f1f3f4" }}
       >
-        <Skeleton variant="circular" width={128} height={128} sx={{ mb: 1 }} />
+        <Skeleton variant="circular" width={192} height={192} sx={{ mb: 1 }} />
         <Skeleton width={"100%"} sx={{ fontSize: "3rem" }} />
       </Box>
       <Box m={2}>

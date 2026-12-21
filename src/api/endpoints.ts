@@ -21,6 +21,7 @@ import type {
   UpdateItemResponse,
   UpdateWishListRequest,
   UpdateWishListResponse,
+  UploadAvatarResponse,
 } from "../types";
 import { useAppStore } from "../zustand/store";
 
@@ -582,4 +583,32 @@ export const listUsers = async (
   };
 
   return await sendRequest<ListUsersResponse>(url, options, false);
+};
+
+/**
+ * Uploads an avatar.
+ * @param username The target username.
+ * @param avatar The image file to upload.
+ * @returns An ApiResponse object.
+ */
+export const uploadAvatar = async (
+  username: string,
+  avatar: File,
+): Promise<ApiResponse<UploadAvatarResponse>> => {
+  const { userSession } = useAppStore.getState();
+
+  const form = new FormData();
+  form.append("avatar", avatar);
+
+  const url = `${baseUrl}/users/${username}/profile/avatar`;
+  const options: RequestInit = {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${userSession?.accessToken}`,
+    },
+    body: form,
+    credentials: "include",
+  };
+
+  return await sendRequest<UploadAvatarResponse>(url, options, true);
 };
