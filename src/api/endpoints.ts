@@ -612,3 +612,26 @@ export const uploadAvatar = async (
 
   return await sendRequest<UploadAvatarResponse>(url, options, true);
 };
+
+/**
+ * Deletes an avatar.
+ * @param username The target username.
+ * @returns An ApiResponse object.
+ */
+export const deleteAvatar = async (
+  username: string,
+): Promise<ApiResponse<void>> => {
+  const { userSession } = useAppStore.getState();
+
+  const url = `${baseUrl}/users/${username}/profile/avatar`;
+  const options: RequestInit = {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${userSession?.accessToken}`,
+    },
+    credentials: "include",
+  };
+
+  return await sendRequest<void>(url, options, true);
+};

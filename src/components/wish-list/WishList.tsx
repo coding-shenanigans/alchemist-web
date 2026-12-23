@@ -89,7 +89,7 @@ export default function WishList() {
     );
 
     if (error) {
-      console.log(error);
+      console.error(error);
       setSnackbarMessage(
         "Failed to update the item's status. Please try again.",
       );
@@ -119,7 +119,7 @@ export default function WishList() {
     );
 
     if (error) {
-      console.log(error);
+      console.error(error);
       setSnackbarMessage("Failed to reserve the item. Please try again.");
       setSnackbarSeverity("error");
       setOpenSnackbar(true);
@@ -147,7 +147,7 @@ export default function WishList() {
     );
 
     if (error) {
-      console.log(error);
+      console.error(error);
       setSnackbarMessage(
         "Failed to cancel the item reservation. Please try again.",
       );
