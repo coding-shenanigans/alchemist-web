@@ -1,19 +1,24 @@
 import { useState } from "react";
 import {
+  Alert,
   Avatar,
   Badge,
   Box,
   Button,
+  CircularProgress,
   IconButton,
   ListItemIcon,
   ListItemText,
   Menu,
   MenuItem,
+  Snackbar,
   Typography,
+  type AlertColor,
+  type SnackbarCloseReason,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import { useParams } from "react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getUserProfileQuery,
   listWishListsQuery,
@@ -23,15 +28,18 @@ import ErrorPage from "../error/ErrorPage";
 import WishListsTable from "./WishListsTable";
 import NewWishListForm from "./NewWishListForm";
 import EditWishListForm from "./EditWishListForm";
-import type { WishList } from "../../types";
+import type { GetUserProfileResponse, WishList } from "../../types";
 import DeleteWishListForm from "./DeleteWishListForm";
 import { useAppStore } from "../../zustand/store";
 import EditIcon from "@mui/icons-material/Edit";
 import PhotoCameraIcon from "@mui/icons-material/PhotoCamera";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AvatarForm from "./AvatarForm";
+import { deleteAvatar } from "../../api/endpoints";
 
 export default function Profile() {
+  const setAvatar = useAppStore((state) => state.setAvatar);
+  const queryClient = useQueryClient();
   const [openNewWishListForm, setOpenNewWishListForm] = useState(false);
   const [openEditWishListForm, setOpenEditWishListForm] = useState(false);
   const [openDeleteWishListForm, setOpenDeleteWishListForm] = useState(false);
@@ -48,6 +56,10 @@ export default function Profile() {
   );
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const openAvatarMenu = Boolean(anchorEl);
+  const [isRemovingAvatar, setIsRemovingAvatar] = useState(false);
+  const [openSnackbar, setOpenSnackbar] = useState(false);
+  const [snackbarMessage, setSnackbarMessage] = useState("");
+  const [snackbarSeverity, setSnackbarSeverity] = useState<AlertColor>("error");
 
   const handleOpenNewWishListForm = () => {
     setOpenNewWishListForm(true);
@@ -86,6 +98,45 @@ export default function Profile() {
 
   const handleCloseAvatarForm = () => {
     setOpenAvatarForm(false);
+  };
+
+  const handleCloseSnackbar = (
+    _event: React.SyntheticEvent | Event,
+    reason?: SnackbarCloseReason,
+  ) => {
+    if (reason === "clickaway") {
+      return;
+    }
+
+    setOpenSnackbar(false);
+  };
+
+  const handleRemoveAvatar = async () => {
+    handleCloseAvatarMenu();
+
+    setIsRemovingAvatar(true);
+    const { error } = await deleteAvatar(username ?? "");
+    setIsRemovingAvatar(false);
+
+    if (error) {
+      console.error(error);
+      setSnackbarMessage("Failed to remove the avatar. Please try again.");
+      setSnackbarSeverity("error");
+      setOpenSnackbar(true);
+      return;
+    }
+
+    // Remove the avatar from the profile.
+    queryClient.setQueryData(
+      // TODO: Store the query key for reusability.
+      ["getUserProfileResponse", username],
+      (prevState: GetUserProfileResponse) => ({
+        profile: { ...prevState.profile, avatar: undefined },
+      }),
+    );
+
+    // Remove the avatar from the user session.
+    setAvatar(undefined);
   };
 
   const userProfileQuery = useQuery({
@@ -144,11 +195,30 @@ export default function Profile() {
                 </IconButton>
               }
             >
-              <Avatar
-                alt="user avatar"
-                src={userProfileQuery.data?.profile.avatar}
-                sx={{ width: 192, height: 192, mb: 1 }}
-              />
+              <Box sx={{ position: "relative", display: "inline-flex" }}>
+                <Avatar
+                  alt="user avatar"
+                  src={userProfileQuery.data?.profile.avatar}
+                  sx={{
+                    width: 192,
+                    height: 192,
+                    mb: 1,
+                    opacity: isRemovingAvatar ? 0.5 : 1,
+                  }}
+                />
+                {isRemovingAvatar && (
+                  <CircularProgress
+                    aria-label="Removing avatar"
+                    sx={{
+                      position: "absolute",
+                      top: "50%",
+                      left: "50%",
+                      mt: "-20px",
+                      ml: "-20px",
+                    }}
+                  />
+                )}
+              </Box>
             </Badge>
             <Menu
               anchorEl={anchorEl}
@@ -166,7 +236,10 @@ export default function Profile() {
                 </ListItemIcon>
                 <ListItemText>Change avatar</ListItemText>
               </MenuItem>
-              <MenuItem onClick={handleCloseAvatarMenu}>
+              <MenuItem
+                disabled={isRemovingAvatar}
+                onClick={handleRemoveAvatar}
+              >
                 <ListItemIcon>
                   <DeleteIcon fontSize="small" />
                 </ListItemIcon>
@@ -243,6 +316,24 @@ export default function Profile() {
         handleClose={handleCloseAvatarForm}
         username={username}
       />
+
+      {/* TODO: Extract snackbar into the global scope, so it can be reused
+      by other components. */}
+      <Snackbar
+        open={openSnackbar}
+        autoHideDuration={6000}
+        anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+        onClose={handleCloseSnackbar}
+      >
+        <Alert
+          onClose={handleCloseSnackbar}
+          severity={snackbarSeverity}
+          variant="filled"
+          sx={{ width: "100%" }}
+        >
+          {snackbarMessage}
+        </Alert>
+      </Snackbar>
     </>
   );
 }

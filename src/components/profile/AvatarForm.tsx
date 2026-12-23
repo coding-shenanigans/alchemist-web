@@ -96,15 +96,11 @@ export default function AvatarForm(props: AvatarFormProps) {
         setAvatar(data.avatarUrl);
       }
 
-      handleCloseAndReset();
+      formik.resetForm();
+      setPreviewUrl(undefined);
+      props.handleClose();
     },
   });
-
-  const handleCloseAndReset = () => {
-    formik.resetForm();
-    setPreviewUrl(undefined);
-    props.handleClose();
-  };
 
   const handleAvatarChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -117,7 +113,7 @@ export default function AvatarForm(props: AvatarFormProps) {
   return (
     <Dialog
       open={props.open}
-      onClose={handleCloseAndReset}
+      onClose={props.handleClose}
       fullWidth
       maxWidth="xs"
     >
@@ -188,7 +184,7 @@ export default function AvatarForm(props: AvatarFormProps) {
         </Box>
       </DialogContent>
       <DialogActions>
-        <Button color="error" onClick={handleCloseAndReset}>
+        <Button color="error" onClick={props.handleClose}>
           Cancel
         </Button>
         <Button
