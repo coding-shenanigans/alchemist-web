@@ -13,6 +13,7 @@ export interface UserSession {
 
 export interface UserResult {
   username: string;
+  avatar?: string;
 }
 
 export interface SignInRequest {

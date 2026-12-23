@@ -20,7 +20,7 @@ export default function UsersTable(props: UsersTableProps) {
         <ListItem key={user.username} disablePadding>
           <ListItemButton component={RouterLink} to={`/users/${user.username}`}>
             <ListItemIcon>
-              <Avatar alt="user avatar" />
+              <Avatar alt="user avatar" src={user.avatar} />
             </ListItemIcon>
             <ListItemText primary={user.username} />
           </ListItemButton>
